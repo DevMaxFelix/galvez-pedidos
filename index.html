@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Pedidos - Confeccões Personalizadas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a00e0;
+            --secondary-color: #8e2de2;
+            --dark-bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --border-color: #404040;
+            --text-color: #ffffff;
+            --text-muted: #a0a0a0;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: #3a3a3a;
+            color: var(--text-color);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 0, 224, 0.1);
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 0, 224, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #4b5563;
+            color: white;
+        }
+        
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-group .btn {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .order-preview {
+            background: #333;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+            display: none;
+        }
+        
+        .order-preview h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .order-detail {
+            margin-bottom: 8px;
+            display: flex;
+        }
+        
+        .order-detail strong {
+            min-width: 150px;
+            color: var(--text-muted);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .btn-group .btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎯 GALVEZ - Sistema de Pedidos</h1>
+            <p>Cadastre os pedidos dos seus clientes de forma simples e organizada</p>
+        </header>
+
+        <div class="card">
+            <h2>📝 Novo Pedido</h2>
+            
+            <div class="form-group">
+                <label for="cliente">Nome do Cliente *</label>
+                <input type="text" id="cliente" placeholder="Digite o nome do cliente" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="contato">Contato do Cliente *</label>
+                <input type="text" id="contato" placeholder="Telefone, e-mail ou WhatsApp" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="produto">Produto *</label>
+                <select id="produto" required>
+                    <option value="">Selecione um produto</option>
+                    <option value="Camiseta">Camiseta</option>
+                    <option value="Caneca">Caneca</option>
+                    <option value="Botons">Botons</option>
+                    <option value="Adesivos">Adesivos</option>
+                    <option value="Tirante">Tirante</option>
+                    <option value="Squeeze">Squeeze</option>
+                    <option value="Boné">Boné</option>
+                    <option value="Outro">Outro</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="quantidade">Quantidade *</label>
+                <input type="number" id="quantidade" placeholder="Quantidade de unidades" min="1" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="tamanhos">Tamanhos</label>
+                <input type="text" id="tamanhos" placeholder="Ex: P, M, G, GG ou medidas específicas">
+            </div>
+            
+            <div class="form-group">
+                <label for="observacoes">Observações</label>
+                <textarea id="observacoes" rows="3" placeholder="Detalhes específicos, cores, personalizações, etc."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="dataEntrega">Data de Entrega</label>
+                <input type="date" id="dataEntrega">
+            </div>
+            
+            <div class="form-group">
+                <label for="metodoPagamento">Método de Pagamento: </label>
+                <select id="metodoPagamento">
+                    <option value="">Selecione o método de pagamento</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Cartão de Crédito">Cartão de Crédito</option>
+                    <option value="Cartão de Débito">Cartão de Débito</option>
+                    <option value="PIX">PIX</option>
+                    <option value="Transferência Bancária">Transferência Bancária</option>
+                    <option value="Boleto">Boleto</option>
+                    <option value="Outro">Outro</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="gerarOrdemServico()">
+                📋 Gerar Ordem de Serviço
+            </button>
+            <button class="btn btn-secondary" onclick="limparFormulario()">
+                🗑️ Limpar Formulário
+            </button>
+        </div>
+
+        <div id="orderPreview" class="order-preview">
+            <h3>🎯 Ordem de Serviço Gerada</h3>
+            <div id="orderContent"></div>
+            
+            <div class="btn-group" style="margin-top: 20px;">
+                <button class="btn btn-success" onclick="compartilharWhatsApp()">
+                    📱 Compartilhar via WhatsApp
+                </button>
+                <button class="btn btn-danger" onclick="gerarPDF()">
+                    📄 Baixar PDF
+                </button>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>© 2025 GALVEZ & CIA - Todos os pedidos são confidenciais</p>
+        </footer>
+    </div>
+
+    <script>
+        // Inicializar jsPDF
+        const { jsPDF } = window.jspdf;
+        
+        function gerarOrdemServico() {
+            // Validar campos obrigatórios
+            const cliente = document.getElementById('cliente').value;
+            const contato = document.getElementById('contato').value;
+            const produto = document.getElementById('produto').value;
+            const quantidade = document.getElementById('quantidade').value;
+            
+            if (!cliente || !contato || !produto || !quantidade) {
+                alert('Por favor, preencha todos os campos obrigatórios (*)');
+                return;
+            }
+            
+            // Coletar dados
+            const tamanhos = document.getElementById('tamanhos').value;
+            const observacoes = document.getElementById('observacoes').value;
+            const dataEntrega = document.getElementById('dataEntrega').value;
+            const metodoPagamento = document.getElementById('metodoPagamento').value;
+            
+            // Formatar datas
+            const dataFormatada = dataEntrega ? new Date(dataEntrega).toLocaleDateString('pt-BR') : 'A combinar';
+            const dataPedido = new Date().toLocaleDateString('pt-BR');
+            
+            // Criar conteúdo da ordem
+            const ordemHTML = `
+                <div class="order-detail"><strong>Cliente:</strong> ${cliente}</div>
+                <div class="order-detail"><strong>Contato:</strong> ${contato}</div>
+                <div class="order-detail"><strong>Produto:</strong> ${produto}</div>
+                <div class="order-detail"><strong>Quantidade:</strong> ${quantidade}</div>
+                <div class="order-detail"><strong>Tamanhos:</strong> ${tamanhos || 'Não especificado'}</div>
+                <div class="order-detail"><strong>Observações:</strong> ${observacoes || 'Nenhuma'}</div>
+                <div class="order-detail"><strong>Data de Entrega:</strong> ${dataFormatada}</div>
+                <div class="order-detail"><strong>Pagamento em: </strong> ${metodoPagamento || 'A combinar'}</div>
+                <div class="order-detail"><strong>Status:</strong> Em produção</div>
+                <div class="order-detail"><strong>Data do Pedido:</strong> ${dataPedido}</div>
+            `;
+            
+            // Exibir preview
+            document.getElementById('orderContent').innerHTML = ordemHTML;
+            document.getElementById('orderPreview').style.display = 'block';
+            
+            // Armazenar dados para compartilhamento
+            window.currentOrder = {
+                cliente, contato, produto, quantidade, tamanhos, 
+                observacoes, dataEntrega: dataFormatada, metodoPagamento,
+                dataPedido, status: 'Em produção'
+            };
+        }
+        
+        function limparFormulario() {
+            document.getElementById('cliente').value = '';
+            document.getElementById('contato').value = '';
+            document.getElementById('produto').value = '';
+            document.getElementById('quantidade').value = '';
+            document.getElementById('tamanhos').value = '';
+            document.getElementById('observacoes').value = '';
+            document.getElementById('dataEntrega').value = '';
+            document.getElementById('metodoPagamento').value = '';
+            document.getElementById('orderPreview').style.display = 'none';
+            delete window.currentOrder;
+        }
+        
+        function compartilharWhatsApp() {
+            if (!window.currentOrder) {
+                alert('Gere uma ordem de serviço primeiro!');
+                return;
+            }
+            
+            const text = `📋 **ORDEM DE SERVIÇO**
+
+👤 **Cliente:** ${window.currentOrder.cliente}
+📞 **Contato:** ${window.currentOrder.contato}
+🎯 **Produto:** ${window.currentOrder.produto}
+🔢 **Quantidade:** ${window.currentOrder.quantidade}
+📏 **Tamanhos:** ${window.currentOrder.tamanhos || 'Não especificado'}
+📝 **Observações:** ${window.currentOrder.observacoes || 'Nenhuma'}
+📦 **Data de Entrega:** ${window.currentOrder.dataEntrega}
+💳 **Método de Pagamento:** ${window.currentOrder.metodoPagamento || 'A combinar'}
+
+✅ **Status:** ${window.currentOrder.status}
+📅 **Data do Pedido:** ${window.currentOrder.dataPedido}`;
+            
+            const encodedText = encodeURIComponent(text);
+            window.open(`https://wa.me/?text=${encodedText}`, '_blank');
+        }
+        
+        function gerarPDF() {
+            if (!window.currentOrder) {
+                alert('Gere uma ordem de serviço primeiro!');
+                return;
+            }
+            
+            const doc = new jsPDF();
+            
+            // Configurações iniciais
+            doc.setFontSize(20);
+            doc.setTextColor(74, 0, 224);
+            doc.text('GALVEZ - ORDEM DE SERVIÇO', 105, 20, { align: 'center' });
+            
+            // Linha decorativa
+            doc.setDrawColor(74, 0, 224);
+            doc.line(20, 25, 190, 25);
+            
+            // Conteúdo
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            
+            let y = 40;
+            const addLine = (label, value) => {
+                doc.setFont(undefined, 'bold');
+                doc.text(`${label}:`, 20, y);
+                doc.setFont(undefined, 'normal');
+                doc.text(value, 60, y);
+                y += 10;
+            };
+            
+            addLine('Cliente', window.currentOrder.cliente);
+            addLine('Contato', window.currentOrder.contato);
+            addLine('Produto', window.currentOrder.produto);
+            addLine('Quantidade', window.currentOrder.quantidade);
+            addLine('Tamanhos', window.currentOrder.tamanhos || 'Não especificado');
+            addLine('Observações', window.currentOrder.observacoes || 'Nenhuma');
+            addLine('Data de Entrega', window.currentOrder.dataEntrega);
+            addLine('Pagamento em', window.currentOrder.metodoPagamento || 'A combinar');
+            
+            y += 5;
+            doc.setFont(undefined, 'bold');
+            doc.setTextColor(74, 0, 224);
+            addLine('Status', window.currentOrder.status);
+            addLine('Data do Pedido', window.currentOrder.dataPedido);
+            
+            // Rodapé
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text('© 2025 GALVEZ - Todos os pedidos são confidenciais', 105, 280, { align: 'center' });
+            
+            // Salvar
+            const fileName = `ordem-servico-${window.currentOrder.cliente}-${new Date().toISOString().slice(0,10)}.pdf`;
+            doc.save(fileName);
+        }
+    </script>
+</body>
+</html>
